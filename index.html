@@ -234,6 +234,46 @@ header a:focus-visible,.site-footer a:focus-visible{outline-color:#865b18}
   .book-copy { padding: 24px; }
   .book-title { max-width: none; }
 }
+
+@media (min-width: 900px) {
+  .book-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .book-shelf > li:only-child { grid-column: 1 / -1; }
+  .book-shelf > li:not(:only-child) .book-card {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .book-shelf > li:not(:only-child) .book-jacket {
+    padding: 28px;
+    border: 0;
+    border-bottom: 1px solid #334255;
+  }
+  .book-shelf > li:not(:only-child) .book-cover {
+    width: clamp(160px, 16vw, 192px);
+    aspect-ratio: 2 / 3;
+  }
+  .book-shelf > li:not(:only-child) .book-cover img {
+    height: 100%;
+    object-fit: contain;
+  }
+  .book-shelf > li:not(:only-child) .book-cover-title {
+    font-size: clamp(1.14rem, 1.55vw, 1.44rem);
+  }
+  .book-shelf > li:not(:only-child) .book-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    padding: clamp(24px, 3vw, 38px);
+  }
+  .book-shelf > li:not(:only-child) .book-title {
+    max-width: none;
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+    overflow-wrap: anywhere;
+  }
+  .book-shelf > li:not(:only-child) .book-meta { margin-bottom: 24px; }
+  .book-shelf > li:not(:only-child) .book-read { margin-top: auto; }
+}
 </style></head><body><svg class="page-pattern" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="ambient-lines" x1="0%" y1="0%" x2="100%" y2="90%"><stop stop-color="#83b1ca" stop-opacity=".26"/><stop offset=".52" stop-color="#6b869a" stop-opacity=".15"/><stop offset="1" stop-color="#d4a570" stop-opacity=".28"/></linearGradient></defs><g fill="none" stroke="url(#ambient-lines)" stroke-width=".85"><path d="M-180 -80 C290 60, -180 310, 33 474 S180 715, -75 920"/><path d="M-173 -80 C299 69, -175 318, 42 480 S186 719, -70 920"/><path d="M-166 -80 C308 78, -170 326, 51 486 S192 723, -65 920"/><path d="M-159 -80 C317 87, -165 334, 60 492 S198 727, -60 920"/><path d="M-152 -80 C326 96, -160 342, 69 498 S204 731, -55 920"/><path d="M-145 -80 C335 105, -155 350, 78 504 S210 735, -50 920"/><path d="M-138 -80 C344 114, -150 358, 87 510 S216 739, -45 920"/><path d="M-131 -80 C353 123, -145 366, 96 516 S222 743, -40 920"/><path d="M-124 -80 C362 132, -140 374, 105 522 S228 747, -35 920"/><path d="M-117 -80 C371 141, -135 382, 114 528 S234 751, -30 920"/><path d="M-110 -80 C380 150, -130 390, 123 534 S240 755, -25 920"/><path d="M-103 -80 C389 159, -125 398, 132 540 S246 759, -20 920"/><path d="M-96 -80 C398 168, -120 406, 141 546 S252 763, -15 920"/><path d="M-89 -80 C407 177, -115 414, 150 552 S258 767, -10 920"/><path d="M-82 -80 C416 186, -110 422, 159 558 S264 771, -5 920"/><path d="M-75 -80 C425 195, -105 430, 168 564 S270 775, 0 920"/><path d="M1480 80 C1130 280, 1530 455, 1340 615 S1190 810, 1455 940"/><path d="M1487 80 C1139 284, 1538 462, 1346 622 S1200 818, 1461 940"/><path d="M1494 80 C1148 288, 1546 469, 1352 629 S1210 826, 1467 940"/><path d="M1501 80 C1157 292, 1554 476, 1358 636 S1220 834, 1473 940"/><path d="M1508 80 C1166 296, 1562 483, 1364 643 S1230 842, 1479 940"/><path d="M1515 80 C1175 300, 1570 490, 1370 650 S1240 850, 1485 940"/><path d="M1522 80 C1184 304, 1578 497, 1376 657 S1250 858, 1491 940"/><path d="M1529 80 C1193 308, 1586 504, 1382 664 S1260 866, 1497 940"/><path d="M1536 80 C1202 312, 1594 511, 1388 671 S1270 874, 1503 940"/><path d="M1543 80 C1211 316, 1602 518, 1394 678 S1280 882, 1509 940"/><path d="M1550 80 C1220 320, 1610 525, 1400 685 S1290 890, 1515 940"/><path d="M1557 80 C1229 324, 1618 532, 1406 692 S1300 898, 1521 940"/></g></svg><a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="mn">Үндсэн хэсэгт очих</span></a><header><div class="wrap bar"><a class="brand" data-route="about" href="#about"><span lang="en">Dagvasuren Ganbold</span><span lang="mn">Ганболдын Дагвасүрэн</span></a><nav><a data-route="about" href="#about"><span lang="en">About</span><span lang="mn">Танилцуулга</span></a><a data-route="publications" href="#publications"><span lang="en">Publications</span><span lang="mn">Хэвлүүлсэн өгүүллүүд</span></a><a data-route="research" href="#research"><span lang="en">Research</span><span lang="mn">Судалгаа</span></a><a data-route="courses" href="#courses"><span lang="en">Courses</span><span lang="mn">Хичээлүүд</span></a><a data-route="books" href="#books"><span lang="en">Books</span><span lang="mn">Ном</span></a><a data-route="training" href="#training"><span lang="en">Training</span><span lang="mn">Сургалтууд</span></a><a data-route="contact" href="#contact"><span lang="en">Contact</span><span lang="mn">Холбоо барих</span></a></nav><div class="langs"><a href="#en/about" data-locale="en">EN</a><a href="#mn/about" data-locale="mn">MN</a></div></div></header><main class="wrap" id="main" tabindex="-1"><section data-page="about" aria-labelledby="h-about"><div class="atlas-hero"><div class="hero-copy"><h1 id="h-about" tabindex="-1"><span lang="en">Economics &amp; statistics</span><span lang="mn">Эдийн засаг ба статистик</span></h1>
 <p><span lang="en">I study how share prices respond to information in Mongolia. I teach economics, statistics and business analytics.</span><span lang="mn">Монголын хувьцааны үнэ шинэ мэдээлэлд хэрхэн хариу үйлдэл үзүүлдгийг судалдаг. Эдийн засаг, статистик, бизнес аналитикийн хичээл заадаг.</span></p>
 <div class="hero-actions"><a class="solid" data-route="research" href="#research"><span lang="en">Explore research</span><span lang="mn">Судалгаатай танилцах</span></a><a class="subtle" data-route="courses" href="#courses"><span lang="en">Browse courses</span><span lang="mn">Хичээлүүд үзэх</span></a></div></div>
