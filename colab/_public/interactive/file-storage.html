@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colab-ын түр файл ба Google Drive</title>
+<style>
+:root{color-scheme:light;--ink:#122235;--muted:#47566a;--surface:#f0f4f8;--paper:#fff;--accent:#135b7e;--edge:#c8d6e1;--danger:#962d31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:64rem;margin:auto;padding:1rem}
+h1{font-size:clamp(1.3rem,4vw,1.8rem);line-height:1.16;margin:0 0 .4rem}
+h2{font-size:1rem;margin:0 0 .4rem}
+p{margin:.35rem 0}
+.intro,.note{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.panel{background:var(--paper);border:1px solid var(--edge);border-radius:.65rem;padding:.75rem;min-width:0;margin:.55rem 0}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+label{display:block;font-weight:600;margin-bottom:.18rem}
+.actions{display:flex;align-items:center;gap:.35rem .6rem;flex-wrap:wrap;margin:.75rem 0 .3rem}
+li,output,pre{overflow-wrap:anywhere}
+input,select,button{min-height:2.5rem;font:inherit}
+select{width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid #8498ab;border-radius:.35rem;padding:.25rem}
+button{background:var(--accent);border:1px solid var(--accent);border-radius:.38rem;color:#fff;padding:.35rem .6rem;font-weight:600;cursor:pointer}
+button.secondary{color:var(--accent);background:var(--paper)}
+button:hover{filter:brightness(.9)}
+:focus-visible{outline:3px solid #af5500;outline-offset:3px}
+code,output,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem}
+pre{white-space:pre-wrap;background:var(--surface);border-radius:.35rem;padding:.55rem;margin:.35rem 0}
+output{display:block;font-weight:700;color:#0b5268}
+output[data-status=error]{color:var(--danger)}
+ul{padding-inline-start:1.2rem;margin:.3rem 0}
+#status,#driveStatus{min-height:1.4rem}
+@media(max-width:38rem){main{padding:.65rem}.grid,.options{grid-template-columns:1fr}.panel{margin:.35rem 0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Colab-ын түр файл ба Google Drive</h1>
+  <p class="intro">Файлаа байрлуулаад тохирох функцээр унш. Шинэ виртуал машин үүсгээд аль файлаа дахин уншиж болохыг шалгаарай.</p>
+
+  <section class="panel" aria-labelledby="choices-title">
+    <h2 id="choices-title">Файл ба хадгалах газар</h2>
+    <div class="options">
+      <div>
+        <label for="storage">Хадгалах газар</label>
+        <select id="storage"><option value="runtime">Runtime-ийн түр хадгалалт</option><option value="drive">Google Drive</option></select>
+      </div>
+      <div>
+        <label for="file">Файл</label>
+        <select id="file"><option value="cafe_sales.csv">cafe_sales.csv</option><option value="cafe_sales.xlsx">cafe_sales.xlsx</option></select>
+      </div>
+      <div>
+        <label for="reader">pandas функц</label>
+        <select id="reader"><option value="csv">read_csv()</option><option value="xlsx">read_excel()</option></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="place" type="button">Файл байршуулах</button>
+      <button class="secondary" id="mount" type="button">Drive холбох</button>
+      <button class="secondary" id="restart" type="button">Шинэ виртуал машин</button>
+    </div>
+    <p class="note" id="status" role="status"></p>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="runtime-title">
+      <h2 id="runtime-title">Түр хадгалалт</h2>
+      <p><code>/content/</code></p>
+      <ul id="runtimeFiles"></ul>
+    </section>
+    <section class="panel" aria-labelledby="drive-title">
+      <h2 id="drive-title">Google Drive</h2>
+      <p class="note" id="driveStatus" aria-live="polite"></p>
+      <ul id="driveFiles"></ul>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="preview-title">
+    <h2 id="preview-title">Файл унших код</h2>
+    <pre><code id="code"></code></pre>
+    <div class="actions"><button id="read" type="button">Унших</button></div>
+    <output id="result" aria-live="polite">Унших үйлдлийг ажиллуулаагүй байна.</output>
+  </section>
+</main>
+<script>
+'use strict';
+const storage = document.getElementById('storage');
+const filename = document.getElementById('file');
+const reader = document.getElementById('reader');
+const code = document.getElementById('code');
+const status = document.getElementById('status');
+const result = document.getElementById('result');
+const paths = {runtime:'/content/',drive:'/content/drive/MyDrive/ESE_Colab_04/'};
+const files = {runtime:new Set(),drive:new Set()};
+let mounted = false;
+
+function filePath() {
+  return paths[storage.value] + filename.value;
+}
+
+function refreshCode() {
+  const location = filePath();
+  code.textContent = reader.value === 'csv'
+    ? 'pd.read_csv("' + location + '", encoding="utf-8")'
+    : 'pd.read_excel("' + location + '", sheet_name="Sales", engine="openpyxl")';
+}
+
+function refreshLists() {
+  for (const [key,id] of Object.entries({runtime:'runtimeFiles',drive:'driveFiles'})) {
+    const items = files[key].size ? [...files[key]] : ['Файл алга.'];
+    document.getElementById(id).replaceChildren(...items.map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+  }
+  document.getElementById('driveStatus').textContent = mounted
+    ? 'Colab-тай холбогдсон.' : 'Colab-тай холбогдоогүй.';
+}
+
+function showResult(text, type) {
+  result.textContent = text;
+  result.dataset.status = type;
+}
+
+for (const field of [storage,filename,reader]) {
+  field.addEventListener('change', () => {
+    refreshCode();
+    showResult('Өөрчилсөн сонголтоороо дахин уншаарай.', 'pending');
+  });
+}
+
+document.getElementById('place').addEventListener('click', () => {
+  files[storage.value].add(filename.value);
+  refreshLists();
+  status.textContent = filename.value + ' файлыг ' +
+    (storage.value === 'runtime' ? 'түр хадгалалтад' : 'Drive-д') + ' байршууллаа.';
+});
+
+document.getElementById('mount').addEventListener('click', () => {
+  mounted = true;
+  refreshLists();
+  status.textContent = 'Энэ виртуал машинд Drive-аа холболоо.';
+});
+
+document.getElementById('restart').addEventListener('click', () => {
+  files.runtime.clear();
+  mounted = false;
+  refreshLists();
+  status.textContent = 'Шинэ виртуал машин эхэллээ. Түр файлууд арилж, Drive дахь файлууд үлдлээ.';
+  showResult('Шинэ орчноос файлаа дахин уншаарай.', 'pending');
+});
+
+document.getElementById('read').addEventListener('click', () => {
+  const target = storage.value;
+  const name = filename.value;
+  if (target === 'drive' && !mounted) {
+    showResult('Drive холбогдоогүй. Эхлээд Drive холбох товчийг дар.', 'error');
+    return;
+  }
+  if (!files[target].has(name)) {
+    showResult('FileNotFoundError: ' + filePath() + ' замд файл алга.', 'error');
+    return;
+  }
+  if (!name.endsWith('.' + reader.value)) {
+    const correct = name.endsWith('.csv') ? 'read_csv()' : 'read_excel()';
+    showResult('Сонгосон функц энэ файлд тохирохгүй. ' + correct + ' сонго.', 'error');
+    return;
+  }
+  showResult('Хүснэгт уншигдлаа. 12 мөр, 7 багана.', 'success');
+});
+
+refreshCode();
+refreshLists();
+</script>
+</body>
+</html>

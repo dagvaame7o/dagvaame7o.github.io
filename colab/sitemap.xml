@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="http://pre.render/sitemap_style.xsl" ?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://pre.render</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/how-colab-works</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/notebook-cells</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/reading-files</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/filter-sort-export</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/clean-sales-data</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/daily-sales-pivot</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/daily-sales-charts</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/integrated-project</loc>
+  </url>
+  <url>
+    <loc>http://pre.render/references</loc>
+  </url>
+</urlset>

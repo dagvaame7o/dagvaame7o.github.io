@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кодын нүд ба runtime</title>
+<style>
+:root{color-scheme:light;--ink:#122235;--muted:#47566a;--bg:#f0f4f8;--card:#fff;--accent:#135b7e;--line:#c8d6e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:62rem;margin:auto;padding:1.25rem}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.15;margin:0 0 .55rem}
+p{margin:.45rem 0}
+.intro,.note{color:var(--muted)}
+.cells,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.85rem 0}
+section,fieldset{margin:0;background:var(--card);padding:.85rem;border:1px solid var(--line);border-radius:.65rem;min-inline-size:0}
+h2,legend{font-size:1rem;font-weight:700;margin:0 0 .45rem}
+legend{padding:0 .25rem;background:var(--bg)}
+.expression{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;min-height:2.55rem;margin-bottom:.45rem}
+code,output,input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
+input[type=text]{width:8ch;border:1px solid #74889b;border-radius:.3rem;padding:.28rem;color:var(--ink);background:#fff}
+button{min-height:2.6rem;border:1px solid var(--accent);border-radius:.4rem;padding:.4rem .65rem;background:var(--accent);color:white;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{color:var(--accent);background:white}
+button:hover{filter:brightness(.87)}
+:focus-visible{outline:3px solid #af5500;outline-offset:3px}
+output{display:block;overflow-wrap:anywhere;color:#0b5268;font-weight:700}
+.choices{display:flex;gap:.25rem 1rem;flex-wrap:wrap;margin:.1rem 0 .5rem}
+.choices label{display:inline-flex;gap:.3rem;align-items:center;min-height:2rem}
+#feedback{min-height:1.5rem}
+.actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+@media(max-width:32rem){main{padding:.8rem}.cells{grid-template-columns:1fr}.results{gap:.45rem}section,fieldset{padding:.6rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Кодын нүд ба runtime</h1>
+  <p class="intro">Хоёр нүдийг ажиллуул. Үнийг 6000 болгож засаад, зөвхөн тооцооны нүдийг ажиллуулбал юу гарахыг таа.</p>
+  <div class="cells">
+    <section aria-labelledby="priceTitle">
+      <h2 id="priceTitle">Нүд 1 · Үнэ оноох</h2>
+      <div class="expression">
+        <label for="price"><code>unit_price =</code></label>
+        <input id="price" type="text" inputmode="numeric" value="5000" maxlength="10" aria-label="Нэгж үнэ, төгрөгөөр">
+      </div>
+      <button id="runPrice" type="button">Нүд 1-ийг ажиллуулах</button>
+    </section>
+    <section aria-labelledby="totalTitle">
+      <h2 id="totalTitle">Нүд 2 · Нийт үнэ олох</h2>
+      <div class="expression"><code>unit_price * 3</code></div>
+      <button id="runTotal" type="button">Нүд 2-ыг ажиллуулах</button>
+    </section>
+  </div>
+  <div class="results">
+    <section aria-labelledby="memoryTitle">
+      <h2 id="memoryTitle">Runtime дахь утга</h2>
+      <output id="memory" aria-live="polite">Утга оноогоогүй</output>
+    </section>
+    <section aria-labelledby="resultTitle">
+      <h2 id="resultTitle">Нүд 2-ын гаралт</h2>
+      <output id="result" aria-live="polite">Ажиллуулаагүй</output>
+    </section>
+  </div>
+  <fieldset>
+    <legend>Нүд 2 одоо юу гаргах вэ?</legend>
+    <div class="choices">
+      <label><input type="radio" name="prediction" value="15000">15 000 ₮</label>
+      <label><input type="radio" name="prediction" value="18000">18 000 ₮</label>
+      <label><input type="radio" name="prediction" value="NameError"><code>NameError</code></label>
+    </div>
+    <button class="secondary" id="check" type="button">Таамгаа шалгах</button>
+    <p class="note" id="feedback" role="status"></p>
+  </fieldset>
+  <div class="actions">
+    <button class="secondary" id="reset" type="button">Runtime-ийг дахин эхлүүлэх</button>
+    <p class="note" id="status" role="status"></p>
+  </div>
+</main>
+<script>
+'use strict';
+const price = document.getElementById('price');
+const memory = document.getElementById('memory');
+const result = document.getElementById('result');
+const status = document.getElementById('status');
+const feedback = document.getElementById('feedback');
+const format = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+let runtimePrice = null;
+
+function clearPredictionFeedback() {
+  feedback.textContent = '';
+}
+
+document.getElementById('runPrice').addEventListener('click', () => {
+  const value = price.value.trim();
+  if (!/^\d{1,10}$/.test(value)) {
+    status.textContent = 'Үнийг хоосон зай, таслалгүй бүхэл тоогоор бичнэ үү.';
+    return;
+  }
+
+  runtimePrice = Number(value);
+  memory.textContent = format.format(runtimePrice) + ' ₮';
+  status.textContent = 'Нүд 1 ажиллаж, санах ой дахь утгыг шинэчиллээ.';
+  clearPredictionFeedback();
+});
+
+document.getElementById('runTotal').addEventListener('click', () => {
+  if (runtimePrice === null) {
+    result.textContent = 'NameError';
+    status.textContent = 'unit_price нэрд утга оноохын тулд нүд 1-ийг ажиллуулна.';
+    return;
+  }
+
+  result.textContent = format.format(runtimePrice * 3) + ' ₮';
+  status.textContent = 'Нүд 2 санах ойд байсан утгыг ашиглалаа.';
+});
+
+price.addEventListener('input', () => {
+  status.textContent = 'Кодын бичвэр өөрчлөгдлөө. Утга оноох нүд ажиллах үед санах ой шинэчлэгдэнэ.';
+  clearPredictionFeedback();
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  runtimePrice = null;
+  memory.textContent = 'Утга оноогоогүй';
+  status.textContent = 'Санах ой цэвэрлэгдлээ. Өмнөх гаралт дэлгэцэд үлдэж болно.';
+  clearPredictionFeedback();
+});
+
+document.getElementById('check').addEventListener('click', () => {
+  const selected = document.querySelector('input[name=prediction]:checked');
+  if (!selected) {
+    feedback.textContent = 'Нэг хариу сонгоод шалгаарай.';
+    return;
+  }
+
+  const expected = runtimePrice === null ? 'NameError' : String(runtimePrice * 3);
+  const explanation = runtimePrice === null
+    ? 'Runtime-д үнэ оноогоогүй тул NameError гарна.'
+    : 'Runtime-д байгаа ' + format.format(runtimePrice) + ' ₮-ийг гурав үржүүлэхэд '
+      + format.format(runtimePrice * 3) + ' ₮ гарна.';
+  feedback.textContent = (selected.value === expected ? 'Зөв. ' : '') + explanation;
+});
+</script>
+</body>
+</html>

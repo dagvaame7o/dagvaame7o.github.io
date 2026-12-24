@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Салбарын дундаж ба медиан</title>
+<style>
+:root{color-scheme:light;--ink:#122235;--muted:#47566a;--surface:#f0f4f8;--paper:#fff;--edge:#c8d6e1;--mean:#185a7a;--median:#a75c17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:64rem;margin:auto;padding:1rem}
+h1{font-size:clamp(1.33rem,4vw,1.82rem);line-height:1.16;margin:0 0 .42rem}
+h2{font-size:1.02rem;margin:0 0 .42rem}
+h3{font-size:.95rem;margin:.45rem 0 .2rem}
+p{margin:.35rem 0}
+.intro,.note{color:var(--muted)}
+.control{display:flex;align-items:center;gap:.5rem;margin:.65rem 0;font-weight:650}
+input{width:1.2rem;height:1.2rem;accent-color:var(--mean)}
+:focus-visible{outline:3px solid #a75c17;outline-offset:3px}
+.panel{background:var(--paper);border:1px solid var(--edge);border-radius:.65rem;padding:.75rem;min-width:0;margin:.55rem 0}
+.plot-row{display:grid;grid-template-columns:4.2rem minmax(0,1fr) 3.15rem;align-items:center;gap:.36rem;margin:.28rem 0;font-size:.88rem}
+.track{position:relative;min-width:0;height:1.05rem;background:#eef3f7;border-left:1px solid #75869a}
+.bar{height:100%;min-width:0}
+.bar.mean{background:var(--mean)}
+.bar.median{background:var(--median)}
+.scale{display:flex;justify-content:space-between;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #e2e8f0;padding:.28rem .36rem;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead{background:#edf3f7}
+#observation{color:#18536d;font-weight:600}
+@media(max-width:35rem){main{padding:.7rem}th,td{font-size:.85rem;padding:.28rem .23rem}.plot-row{font-size:.84rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Салбарын дундаж ба медиан</h1>
+  <p class="intro">Хотхон салбарын 110 000 төгрөгийн гүйлгээг түр орхивол хоёр хэмжүүр хэр өөрчлөгдөхийг таагаарай.</p>
+  <label class="control"><input id="include" type="checkbox" checked disabled>R012 гүйлгээг тооцоонд оруулах</label>
+  <p id="status" class="note" role="status">Өгөгдөл уншиж байна.</p>
+
+  <section class="panel" id="plotPanel" hidden aria-labelledby="plot-title">
+    <h2 id="plot-title">Гүйлгээний дүн (мянган төгрөг)</h2>
+    <div id="plot" aria-hidden="true"></div>
+  </section>
+
+  <section class="panel" id="tablePanel" hidden aria-labelledby="table-title">
+    <h2 id="table-title">Салбарын нэгтгэл</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Салбар</th><th scope="col">Гүйлгээ</th><th scope="col">Дундаж, ₮</th><th scope="col">Медиан, ₮</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="observation" role="status"></p>
+  </section>
+</main>
+<script>
+'use strict';
+const include = document.getElementById('include');
+const plot = document.getElementById('plot');
+const rows = document.getElementById('rows');
+const status = document.getElementById('status');
+const observation = document.getElementById('observation');
+const number = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
+let receipts;
+
+function format(value) {
+  return number.format(value).replaceAll(',', '\u202f');
+}
+
+function summarize(data) {
+  const groups = new Map();
+  for (const {branch,value} of data) {
+    if (!groups.has(branch)) groups.set(branch, []);
+    groups.get(branch).push(value);
+  }
+
+  return [...groups].map(([name, values]) => {
+    const ordered = [...values].sort((first, second) => first - second);
+    const n = ordered.length;
+    const middle = Math.floor(n/2);
+    return {
+      name,
+      n,
+      mean: values.reduce((total,value) => total+value, 0)/n,
+      median: n%2 === 0 ? (ordered[middle-1]+ordered[middle])/2 : ordered[middle]
+    };
+  });
+}
+
+function render() {
+  const chosen = include.checked ? receipts : receipts.filter(receipt => receipt.id !== 'R012');
+  const summary = summarize(chosen);
+  const baseline = summarize(receipts);
+  const max = Math.ceil(Math.max(...baseline.flatMap(branch => [branch.mean,branch.median]))/10000)*10000;
+
+  plot.replaceChildren();
+  for (const branch of summary) {
+    const group = document.createElement('section');
+    const name = document.createElement('h3');
+    name.textContent = branch.name;
+    group.append(name);
+    for (const [key,label] of [['mean','Дундаж'],['median','Медиан']]) {
+      const row = document.createElement('div');
+      const measure = document.createElement('span');
+      const track = document.createElement('div');
+      const bar = document.createElement('div');
+      const amount = document.createElement('span');
+      row.className = 'plot-row';
+      track.className = 'track';
+      bar.className = 'bar ' + key;
+      bar.style.width = (100*branch[key]/max) + '%';
+      measure.textContent = label;
+      amount.textContent = format(branch[key]/1000);
+      track.append(bar);
+      row.append(measure,track,amount);
+      group.append(row);
+    }
+    plot.append(group);
+  }
+  const axis = document.createElement('div');
+  axis.className = 'plot-row';
+  const scale = document.createElement('div');
+  scale.className = 'scale';
+  for (let position=0; position<=4; position+=1) {
+    const tick = document.createElement('span');
+    tick.textContent = format(max*position/4000);
+    scale.append(tick);
+  }
+  axis.append(document.createElement('span'),scale,document.createElement('span'));
+  plot.append(axis);
+
+  rows.replaceChildren(...summary.map(branch => {
+    const row = document.createElement('tr');
+    const title = document.createElement('th');
+    title.scope = 'row';
+    title.textContent = branch.name;
+    row.append(title);
+    for (const value of [branch.n, branch.mean, branch.median]) {
+      const td = document.createElement('td');
+      td.textContent = format(value);
+      row.append(td);
+    }
+    return row;
+  }));
+
+  const campus = summary.find(item => item.name === 'Хотхон');
+  status.textContent = 'Тооцоонд ' + chosen.length + ' гүйлгээ орлоо.';
+  observation.textContent = (include.checked ? 'R012-г оруулахад' : 'R012-г түр орхиход') +
+    ' Хотхон салбарын дундаж ' + format(campus.mean) + ' ₮, медиан ' +
+    format(campus.median) + ' ₮ байна.';
+}
+
+async function load() {
+  try {
+    const response = await fetch('/colab/_public/data/cafe_sales.csv');
+    if (!response.ok) throw new Error('Missing teaching data');
+    const [header,...lines] = (await response.text()).trim().split(/\r?\n/);
+    const columns = header.split(',');
+    const idIndex = columns.indexOf('receipt_id');
+    const branchIndex = columns.indexOf('branch');
+    const valueIndex = columns.indexOf('sales_mnt');
+    if ([idIndex,branchIndex,valueIndex].includes(-1) || lines.length===0) throw new Error('Unexpected teaching data');
+    receipts = lines.map(line => {
+      const fields = line.split(',');
+      if (fields.length!==columns.length || !/^\d+$/.test(fields[valueIndex])) throw new Error('Invalid teaching data row');
+      return {id:fields[idIndex],branch:fields[branchIndex],value:Number(fields[valueIndex])};
+    });
+    document.getElementById('plotPanel').hidden = false;
+    document.getElementById('tablePanel').hidden = false;
+    include.disabled = false;
+    include.addEventListener('change', render);
+    render();
+  } catch {
+    status.textContent = 'Жишээ CSV файлыг уншиж чадсангүй. Хуудсаа дахин нээгээрэй.';
+  }
+}
+load();
+</script>
+</body>
+</html>

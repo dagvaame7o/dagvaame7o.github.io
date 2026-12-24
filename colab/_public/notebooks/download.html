@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook татах</title>
+  <style>
+    body { margin: 3rem auto; padding: 0 1.25rem; max-width: 38rem; font: 1rem/1.6 system-ui, sans-serif; }
+    h1 { font-size: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Notebook татах</h1>
+    <p id="status">Татах файлын нэрийг шалгаж байна.</p>
+    <a id="download" hidden>Notebook файл татах</a>
+  </main>
+  <script>
+    const name = new URLSearchParams(location.search).get('file');
+    const status = document.getElementById('status');
+    if (name && /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.ipynb$/.test(name)) {
+      const download = document.getElementById('download');
+      download.href = new URL(name, location.href).href;
+      download.download = name;
+      download.textContent = name;
+      download.hidden = false;
+      status.textContent = 'Файл татагдаж эхлээгүй бол доорх нэр дээр дарна уу.';
+      download.click();
+    } else {
+      status.textContent = 'Файлын нэр олдсонгүй. Номын бүлгээс татах холбоосоо дахин нээнэ үү.';
+    }
+  </script>
+</body>
+</html>

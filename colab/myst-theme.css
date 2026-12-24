@@ -1,0 +1,34 @@
+/* User Provided Stylesheet */
+
+div:has(> iframe[title="Колабын түр файл ба Google Drive-ийн интерактив дасгал"]) {
+  height: 730px;
+  padding-bottom: 0 !important;
+  border: 1px solid #c8d6e1;
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+@media (max-width: 650px) {
+  div:has(> iframe[title="Колабын түр файл ба Google Drive-ийн интерактив дасгал"]) {
+    height: 980px;
+  }
+}
+
+div:has(> iframe[title^="JupyterLite дээр"]) {
+  height: clamp(620px, 82vh, 840px);
+  padding-bottom: 0 !important;
+  border: 1px solid #c8d6e1;
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+
+main article.article {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+main article.article :is(pre, code, input, textarea, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+a[href*="/_public/"][href$=".md"] { display: none !important; }

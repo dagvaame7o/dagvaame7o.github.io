@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook-ийн нүдийг дараалуулах</title>
+<style>
+:root{color-scheme:light;--ink:#122235;--muted:#47566a;--surface:#f0f4f8;--paper:#fff;--accent:#135b7e;--edge:#c8d6e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:1.15rem}
+h1{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.15;margin:0 0 .45rem}
+h2{font-size:1rem;margin:0}
+p{margin:.35rem 0}
+.intro,.empty{color:var(--muted)}
+.toolbar,.cell-actions,.card-header{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.toolbar{margin:.7rem 0}
+.card-header{justify-content:space-between;gap:.35rem .65rem}
+.cell-actions{gap:.3rem}
+button,select{font:inherit;min-height:2.5rem}
+button{border:1px solid var(--accent);border-radius:.42rem;padding:.38rem .65rem;color:white;background:var(--accent);font-weight:600;cursor:pointer}
+button.secondary{background:white;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled){filter:brightness(.9)}
+select{width:min(100%,17rem);border:1px solid #8498ab;border-radius:.35rem;padding:.25rem .4rem;background:white;color:var(--ink)}
+:focus-visible{outline:3px solid #af5500;outline-offset:3px}
+.cells{display:grid;gap:.5rem;padding:0;margin:.5rem 0;list-style:none}
+.cell{background:var(--paper);border:1px solid var(--edge);border-radius:.65rem;padding:.65rem}
+.cell[data-kind=code]{border-inline-start:4px solid var(--accent)}
+.content-choice{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .55rem;margin:.5rem 0 .25rem}
+.preview{background:var(--surface);border:1px solid var(--edge);border-radius:.4rem;margin:.4rem 0 0;padding:.45rem .6rem;overflow-wrap:anywhere}
+.preview p{margin:.18rem 0}
+.preview pre{white-space:pre-wrap;margin:.1rem 0;font: .92rem/1.4 ui-monospace,monospace}
+.feedback{min-height:1.5rem;color:#0b5268;font-weight:600}
+@media(max-width:33rem){main{padding:.7rem}button,select{font-size:.92rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Notebook-ийн нүдийг дараалуулах</h1>
+  <p class="intro">Асуулт, тооцоо, дүгнэлтээ тус бүрд нь нүд болгон нэм. Нүднүүдийн дараалал, төрлийг шалгаарай.</p>
+  <div class="toolbar" aria-label="Notebook-ийн үйлдлүүд">
+    <button id="addText" type="button">+ Бичвэрийн нүд</button>
+    <button id="addCode" type="button">+ Кодын нүд</button>
+    <button class="secondary" id="checkOrder" type="button">Бүтцээ шалгах</button>
+  </div>
+  <p class="feedback" id="feedback" role="status"></p>
+  <p class="empty" id="empty">Эхлэхийн тулд хоосон notebook-д нүд нэм.</p>
+  <ol class="cells" id="cells"></ol>
+</main>
+<template id="cellTemplate">
+  <li class="cell">
+    <div class="card-header">
+      <h2></h2>
+      <div class="cell-actions">
+        <button class="secondary" data-action="up" type="button">↑</button>
+        <button class="secondary" data-action="down" type="button">↓</button>
+        <button class="secondary" data-action="remove" type="button">Устгах</button>
+      </div>
+    </div>
+    <div class="content-choice">
+      <label>Нүдний агуулга</label>
+      <select>
+        <option value="">Жишээ сонго</option>
+        <option value="question">Борлуулалтын асуулт</option>
+        <option value="calculation">Python тооцоо</option>
+        <option value="interpretation">Дүнгийн тайлбар</option>
+      </select>
+      <button class="secondary" data-action="preview" type="button"></button>
+    </div>
+    <div class="preview" aria-live="polite" hidden></div>
+  </li>
+</template>
+<script>
+'use strict';
+const kindLabel = {text:'Бичвэрийн нүд',code:'Кодын нүд'};
+const snippets = {
+  question:{
+    kind:'text',
+    heading:'Өдрийн борлуулалтын орлого',
+    text:'Өглөө 8, үдээс хойш 12 аяга кофе заржээ. Нэг аяганы үнэ 5 000 төгрөг бол өдрийн орлого хэд вэ?'
+  },
+  calculation:{
+    kind:'code',
+    code:'total_cups = 8 + 12\nrevenue = total_cups * 5000\nprint(revenue)',
+    output:'100000'
+  },
+  interpretation:{
+    kind:'text',
+    heading:'Дүгнэлт',
+    text:'Өдөрт нийт 20 аяга кофе зарж, борлуулалтын орлого 100 000 төгрөг болсон.'
+  }
+};
+const expected = ['question','calculation','interpretation'];
+const cells = document.getElementById('cells');
+const empty = document.getElementById('empty');
+const feedback = document.getElementById('feedback');
+const template = document.getElementById('cellTemplate');
+let sequence = 0;
+
+function refreshOrder() {
+  const cards = Array.from(cells.children);
+  empty.hidden = cards.length > 0;
+  cards.forEach((card, index) => {
+    const number = index + 1;
+    card.querySelector('h2').textContent = number + '. ' + kindLabel[card.dataset.kind];
+    const up = card.querySelector('[data-action="up"]');
+    const down = card.querySelector('[data-action="down"]');
+    const remove = card.querySelector('[data-action="remove"]');
+    up.disabled = index === 0;
+    down.disabled = index === cards.length - 1;
+    up.setAttribute('aria-label', number + '-р нүдийг дээш зөөх');
+    down.setAttribute('aria-label', number + '-р нүдийг доош зөөх');
+    remove.setAttribute('aria-label', number + '-р нүдийг устгах');
+  });
+}
+
+function addCell(kind) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  const select = card.querySelector('select');
+  sequence += 1;
+  card.dataset.kind = kind;
+  select.id = 'cell-content-' + sequence;
+  card.querySelector('label').htmlFor = select.id;
+  card.querySelector('[data-action="preview"]').textContent = kind === 'code' ? 'Ажиллуулах' : 'Харах';
+  cells.append(card);
+  refreshOrder();
+  feedback.textContent = '';
+  select.focus();
+}
+
+function showPreview(card) {
+  const chosen = snippets[card.querySelector('select').value];
+  const preview = card.querySelector('.preview');
+  preview.replaceChildren();
+  preview.hidden = false;
+  if (!chosen) {
+    preview.textContent = 'Нүдэнд оруулах жишээгээ сонго.';
+    return;
+  }
+  if (chosen.kind !== card.dataset.kind) {
+    preview.textContent = 'Энэ жишээнд ' + kindLabel[chosen.kind].toLowerCase() + ' хэрэглэнэ.';
+    return;
+  }
+  if (chosen.kind === 'code') {
+    const code = document.createElement('pre');
+    code.textContent = chosen.code;
+    const output = document.createElement('p');
+    output.textContent = 'Гаралт · ' + chosen.output + ' төгрөг';
+    preview.append(code, output);
+    return;
+  }
+  const heading = document.createElement('strong');
+  heading.textContent = chosen.heading;
+  const sentence = document.createElement('p');
+  sentence.textContent = chosen.text;
+  preview.append(heading, sentence);
+}
+
+document.getElementById('addText').addEventListener('click', () => addCell('text'));
+document.getElementById('addCode').addEventListener('click', () => addCell('code'));
+
+cells.addEventListener('change', event => {
+  if (event.target.tagName !== 'SELECT') return;
+  const preview = event.target.closest('.cell').querySelector('.preview');
+  preview.hidden = true;
+  preview.replaceChildren();
+  feedback.textContent = '';
+});
+
+cells.addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const card = button.closest('.cell');
+  switch (button.dataset.action) {
+    case 'preview':
+      showPreview(card);
+      return;
+    case 'up':
+      if (card.previousElementSibling) cells.insertBefore(card, card.previousElementSibling);
+      break;
+    case 'down':
+      if (card.nextElementSibling) cells.insertBefore(card.nextElementSibling, card);
+      break;
+    case 'remove': {
+      const neighbor = card.nextElementSibling || card.previousElementSibling;
+      card.remove();
+      (neighbor?.querySelector('select') || document.getElementById('addText')).focus();
+      break;
+    }
+  }
+  refreshOrder();
+  feedback.textContent = '';
+  if (card.isConnected) (button.disabled ? card.querySelector('select') : button).focus();
+});
+
+document.getElementById('checkOrder').addEventListener('click', () => {
+  const cards = Array.from(cells.children);
+  if (cards.length !== expected.length) {
+    feedback.textContent = 'Асуулт, тооцоо, дүгнэлтэд тус бүр нэг нүд ашиглаарай.';
+    return;
+  }
+  const contents = cards.map(card => card.querySelector('select').value);
+  if (contents.some(value => !value)) {
+    feedback.textContent = 'Гурван нүд бүрд агуулга сонгоорой.';
+    return;
+  }
+  const wrongKind = cards.findIndex((card, index) => card.dataset.kind !== snippets[contents[index]].kind);
+  if (wrongKind >= 0) {
+    feedback.textContent = (wrongKind + 1) + '-р нүдний агуулгад ' +
+      kindLabel[snippets[contents[wrongKind]].kind].toLowerCase() + ' тохирно.';
+    return;
+  }
+  if (!expected.every((value, index) => contents[index] === value)) {
+    feedback.textContent = 'Эхэнд асуулт, дунд нь тооцоо, төгсгөлд дүгнэлтээ байрлуулаарай.';
+    return;
+  }
+  feedback.textContent = 'Зөв дараалалтай байна. Асуулт, тооцоо, дүгнэлт гурвыг нэг notebook-д багтаалаа.';
+});
+</script>
+</body>
+</html>

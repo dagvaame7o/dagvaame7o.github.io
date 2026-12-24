@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime-ийн санах ой ба NameError</title>
+<style>
+:root{color-scheme:light;--ink:#122235;--muted:#47566a;--surface:#f0f4f8;--paper:#fff;--accent:#135b7e;--edge:#c8d6e1;--danger:#962d31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+main{max-width:65rem;margin:auto;padding:1rem}
+h1{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.16;margin:0 0 .4rem}
+h2{font-size:1rem;margin:0 0 .4rem}
+p{margin:.35rem 0}
+.intro,.note{color:var(--muted)}
+.controls,.heading,.expression{display:flex;align-items:center;gap:.35rem .6rem;flex-wrap:wrap}
+.controls{margin:.65rem 0}
+.heading{justify-content:space-between}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:.6rem;align-items:start}
+.column{display:grid;gap:.5rem;min-width:0}
+section{background:var(--paper);border:1px solid var(--edge);border-radius:.65rem;padding:.6rem .7rem;min-width:0}
+.cell{border-inline-start:4px solid var(--accent)}
+button,input,select{min-height:2.35rem;font:inherit;max-width:100%}
+button{background:var(--accent);border:1px solid var(--accent);border-radius:.38rem;color:#fff;padding:.28rem .55rem;font-weight:600;cursor:pointer}
+button.secondary{color:var(--accent);background:var(--paper)}
+button:hover{filter:brightness(.9)}
+input,select{background:var(--paper);color:var(--ink);border:1px solid #8498ab;border-radius:.35rem;padding:.2rem .4rem}
+input{width:9ch}
+code,output,input,select{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.94rem}
+:focus-visible{outline:3px solid #af5500;outline-offset:3px}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:.25rem .55rem;flex-wrap:wrap;padding:.07rem 0}
+dd{margin:0}
+output{display:block;overflow-wrap:anywhere;font-weight:700;color:#0b5268}
+output[data-status=error]{color:var(--danger)}
+ol{margin:.15rem 0;padding-inline-start:1.5rem}
+li{padding:.04rem 0;overflow-wrap:anywhere}
+#feedback{min-height:1.65rem}
+@media(max-width:39rem){main{padding:.7rem}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Runtime-ийн санах ой ба NameError</h1>
+  <p class="intro">3-р нүдийг түрүүлж ажиллуулаад юу болохыг хар. Дараа нь үнээ 6 000 болгож, нүднүүд болон гаралтаа нэг нэгээр нь шалга.</p>
+  <div class="controls">
+    <button id="runAll" type="button">Бүгдийг ажиллуулах</button>
+    <button class="secondary" id="restart" type="button">Runtime-ийг дахин эхлүүлэх</button>
+  </div>
+  <div class="grid">
+    <div class="column">
+      <section class="cell" aria-labelledby="setup-heading">
+        <div class="heading">
+          <h2 id="setup-heading">1-р нүд · Өгөгдөл оруулах</h2>
+          <button id="runSetup" type="button">1-р нүдийг ажиллуулах</button>
+        </div>
+        <div class="expression"><label for="price"><code>unit_price =</code></label><input id="price" type="text" inputmode="numeric" value="5000" maxlength="9" aria-label="Нэг аяганы үнэ, төгрөгөөр"></div>
+        <p><code>total_cups = 20</code></p>
+      </section>
+      <section class="cell" aria-labelledby="compute-heading">
+        <div class="heading">
+          <h2 id="compute-heading">2-р нүд · Орлого тооцох</h2>
+          <button id="runCompute" type="button">2-р нүдийг ажиллуулах</button>
+        </div>
+        <p><code>revenue = unit_price * total_cups</code></p>
+      </section>
+      <section class="cell" aria-labelledby="print-heading">
+        <div class="heading">
+          <h2 id="print-heading">3-р нүд · Дүн хэвлэх</h2>
+          <button id="runPrint" type="button">3-р нүдийг ажиллуулах</button>
+        </div>
+        <div class="expression"><code>print(</code><select id="name" aria-label="Хэвлэх хувьсагчийн нэр"><option value="revenue">revenue</option><option value="reveneu">reveneu</option></select><code>)</code></div>
+      </section>
+    </div>
+    <div class="column">
+      <section aria-labelledby="memory-heading">
+        <h2 id="memory-heading">Runtime-ийн санах ой</h2>
+        <dl>
+          <div><dt><code>unit_price</code></dt><dd id="priceValue">Үүсээгүй</dd></div>
+          <div><dt><code>total_cups</code></dt><dd id="cupsValue">Үүсээгүй</dd></div>
+          <div><dt><code>revenue</code></dt><dd id="revenueValue">Үүсээгүй</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="output-heading">
+        <h2 id="output-heading">3-р нүдний гаралт</h2>
+        <output id="output" aria-live="polite">Гаралт хараахан алга.</output>
+        <p id="outputNote" class="note"></p>
+      </section>
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Ажилласан дараалал</h2>
+        <p id="emptyHistory" class="note">Ажиллуулсан нүд хараахан алга.</p>
+        <ol id="history"></ol>
+      </section>
+    </div>
+  </div>
+  <p id="feedback" class="note" role="status"></p>
+</main>
+<script>
+'use strict';
+const price = document.getElementById('price');
+const printedName = document.getElementById('name');
+const output = document.getElementById('output');
+const outputNote = document.getElementById('outputNote');
+const feedback = document.getElementById('feedback');
+const history = document.getElementById('history');
+const emptyHistory = document.getElementById('emptyHistory');
+const money = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:0});
+const memory = {
+  unit_price:document.getElementById('priceValue'),
+  total_cups:document.getElementById('cupsValue'),
+  revenue:document.getElementById('revenueValue')
+};
+let state = {};
+let count = 0;
+
+function log(label) {
+  const item = document.createElement('li');
+  item.textContent = label;
+  history.append(item);
+  if (history.children.length > 4) history.firstElementChild.remove();
+  history.start = ++count - history.children.length + 1;
+  emptyHistory.hidden = true;
+}
+
+function showMemory() {
+  for (const [name, item] of Object.entries(memory)) {
+    item.textContent = Object.hasOwn(state, name)
+      ? money.format(state[name]) + (name === 'total_cups' ? ' аяга' : ' ₮')
+      : 'Үүсээгүй';
+  }
+}
+
+function markPriorOutput() {
+  if (output.dataset.status) outputNote.textContent = 'Энэ бол 3-р нүдний өмнөх гаралт.';
+}
+
+function runSetup() {
+  const source = price.value.trim();
+  if (!/^\d{1,9}$/.test(source)) {
+    feedback.textContent = 'Үнийг таслалгүй бүхэл тоогоор бичнэ үү.';
+    log('1-р нүд · үнийн утга буруу');
+    return false;
+  }
+
+  state.unit_price = Number(source);
+  state.total_cups = 20;
+  showMemory();
+  markPriorOutput();
+  log('1-р нүд · үнэ ба аяганы тоо оноов');
+  feedback.textContent = 'Үнэ ба аяганы тоог шинэчиллээ. Орлогоо 2-р нүдээр тооцно.';
+  return true;
+}
+
+function missingMessage(name) {
+  return "NameError: name '" + name + "' is not defined";
+}
+
+function runCompute() {
+  if (!Object.hasOwn(state, 'unit_price')) {
+    log('2-р нүд · NameError');
+    feedback.textContent = missingMessage('unit_price') + '. Эхлээд 1-р нүдийг ажиллуул.';
+    return false;
+  }
+
+  state.revenue = state.unit_price * state.total_cups;
+  showMemory();
+  markPriorOutput();
+  log('2-р нүд · орлого тооцов');
+  feedback.textContent = 'Орлого санах ойд шинэчлэгдлээ. Хэвлэх нүдийг ажиллуулаад дүнгээ хар.';
+  return true;
+}
+
+function runPrint() {
+  const name = printedName.value;
+  outputNote.textContent = '';
+  if (!Object.hasOwn(state, name)) {
+    output.textContent = missingMessage(name);
+    output.dataset.status = 'error';
+    log('3-р нүд · NameError');
+    feedback.textContent = name === 'revenue'
+      ? 'revenue нэрийг үүсгэхийн тулд эхний хоёр нүдийг дарааллаар ажиллуул.'
+      : 'Хэвлэх нэрээ 2-р нүдэнд үүсгэсэн revenue нэртэй тааруулж зас.';
+    return;
+  }
+
+  output.textContent = money.format(state[name]) + ' ₮';
+  output.dataset.status = 'number';
+  log('3-р нүд · дүн хэвлэв');
+  feedback.textContent = '3-р нүд санах ой дахь revenue утгыг хэвлэлээ.';
+}
+
+document.getElementById('runSetup').addEventListener('click', runSetup);
+document.getElementById('runCompute').addEventListener('click', runCompute);
+document.getElementById('runPrint').addEventListener('click', runPrint);
+document.getElementById('runAll').addEventListener('click', () => {
+  if (runSetup() && runCompute()) runPrint();
+});
+document.getElementById('restart').addEventListener('click', () => {
+  state = {};
+  showMemory();
+  markPriorOutput();
+  log('Runtime дахин эхлэв · санах ой цэвэр');
+  feedback.textContent = 'Runtime-ийн санах ой цэвэрлэгдлээ. Бичсэн код болон өмнөх гаралтыг дэлгэцээс харж болно.';
+});
+price.addEventListener('input', () => {
+  markPriorOutput();
+  feedback.textContent = 'Кодын үнэ өөрчлөгдлөө. 1-р нүдийг ажиллуулахад санах ой дахь үнэ шинэчлэгдэнэ.';
+});
+printedName.addEventListener('change', () => {
+  markPriorOutput();
+  feedback.textContent = 'Хэвлэх нэр өөрчлөгдлөө. Алдаа гарах эсэхийг 3-р нүдээр шалгаарай.';
+});
+</script>
+</body>
+</html>
