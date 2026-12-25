@@ -2,6 +2,8 @@ version: 1
 project:
   title: Эмпирик судалгааны төсөл гүйцэтгэх нь
   description: Жеффри М. Вулдрижийн Эконометрикийн удиртгал номын 8-р хэвлэлийн 20-р бүлгийн монгол орчуулга.
+  static_files:
+    - reading.js
   authors:
     - name: Jeffrey M. Wooldridge
   toc:
@@ -22,8 +24,5 @@ site:
   nav:
     - title: Номын тавиур
       url: https://dagvaame7o.github.io/#mn/books
-  actions:
-    - title: PDF нээх
-      url: https://dagvaame7o.github.io/empirical-research/wooldridge-chapter-20-mn.pdf
   options:
     logo_text: ESE Mongolia
