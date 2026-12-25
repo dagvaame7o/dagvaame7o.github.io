@@ -1,0 +1,5 @@
+# https://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Allow: /
+Sitemap: https://dagvaame7o.github.io/empirical-research/sitemap.xml

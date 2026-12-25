@@ -1,0 +1,51 @@
+# Сэтгүүлүүдийн жагсаалт
+
+Дараах нь бизнес, эдийн засаг болон нийгмийн бусад шинжлэх ухааны эмпирик судалгаа агуулдаг түгээмэл сэтгүүлүүдийн хэсэгчилсэн жагсаалт юм. Сэтгүүлүүдийн бүрэн жагсаалтыг интернэтээс <http://www.econlit.org> хаягаар олж болно.
+
+- *American Economic Journal: Applied Economics*
+- *American Economic Journal: Economic Policy*
+- *American Economic Review*
+- *American Journal of Agricultural Economics*
+- *American Political Science Review*
+- *Applied Economics*
+- *Brookings Papers on Economic Activity*
+- *Canadian Journal of Economics*
+- *Demography*
+- *Econometrics Journal*
+- *Economic Development and Cultural Change*
+- *Economic Inquiry*
+- *Economica*
+- *Economics of Education Review*
+- *Economics Letters*
+- *Education Finance and Policy*
+- *Empirical Economics*
+- *Federal Reserve Bulletin*
+- *International Economic Review*
+- *International Tax and Public Finance*
+- *Journal of Applied Econometrics*
+- *Journal of Business and Economic Statistics*
+- *Journal of Development Economics*
+- *Journal of Economic Education*
+- *Journal of Empirical Finance*
+- *Journal of Environmental Economics and Management*
+- *Journal of Finance*
+- *Journal of Health Economics*
+- *Journal of Human Resources*
+- *Journal of Industrial Economics*
+- *Journal of International Economics*
+- *Journal of Labor Economics*
+- *Journal of Monetary Economics*
+- *Journal of Money, Credit and Banking*
+- *Journal of Political Economy*
+- *Journal of Political Economy Macroeconomics*
+- *Journal of Political Economy Microeconomics*
+- *Journal of Public Economics*
+- *Journal of Quantitative Criminology*
+- *Journal of Urban Economics*
+- *National Bureau of Economic Research Working Papers Series*
+- *National Tax Journal*
+- *Public Finance Quarterly*
+- *Quarterly Journal of Economics*
+- *Regional Science & Urban Economics*
+- *Review of Economic Studies*
+- *Review of Economics and Statistics*
