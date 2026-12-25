@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c111d">
+  <meta name="description" content="Жеффри М. Вулдрижийн Эконометрикийн удиртгал номын 20-р бүлгийн монгол орчуулга.">
+  <title>Эмпирик судалгааны төсөл гүйцэтгэх нь</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c111d;
+      --panel: #131d2e;
+      --border: #344054;
+      --ink: #f9fafb;
+      --muted: #bdc8d8;
+      --accent: #eec489;
+      font: 1rem/1.55 "Segoe UI", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid #facf93; outline-offset: 3px; }
+    .wrap { width: min(100%, 1260px); margin-inline: auto; padding-inline: clamp(16px, 4vw, 52px); }
+    .skip { position: absolute; top: 8px; left: 12px; z-index: 2; padding: 8px; background: var(--bg); }
+    .skip:not(:focus) { clip-path: inset(50%); }
+    .topbar { border-bottom: 1px solid var(--border); }
+    .topbar .wrap { display: flex; gap: 16px; justify-content: space-between; align-items: center; min-height: 61px; }
+    .topbar a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    .intro { padding-top: clamp(24px, 4vw, 46px); padding-bottom: 24px; }
+    h1 { margin: 0 0 8px; font: 400 clamp(1.78rem, 4.4vw, 3.4rem)/1.1 Georgia, serif; }
+    .intro p { margin: 0; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: clamp(14px, 3vw, 30px); padding-bottom: 42px; }
+    details { align-self: start; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; }
+    summary { padding: 12px 15px; font-weight: 650; cursor: pointer; }
+    .contents { padding: 0 8px 8px; margin: 0; list-style: none; }
+    .contents a { display: block; padding: 9px 10px; color: var(--ink); text-decoration: none; border-radius: 5px; }
+    .contents a:hover, .contents a[aria-current="true"] { color: var(--accent); background: #28364b; }
+    .reader { min-width: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; }
+    button, select { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .48; cursor: default; }
+    button:not(:disabled):hover { border-color: var(--accent); }
+    .pager { display: flex; align-items: center; gap: 7px; }
+    #zoom { margin-inline-start: auto; }
+    .paper { overflow: auto; border-radius: 7px; background: #1a2333; }
+    .paper canvas { display: block; width: min(100%, 780px); height: auto; margin-inline: auto; background: #fff; }
+    .paper.is-zoomed canvas { width: max(135%, 680px); max-width: none; margin-inline: 0; }
+    .notice { color: var(--muted); padding: 10px 0 0; margin: 0; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .intro { padding-bottom: 16px; }
+      .contents a { min-height: 44px; }
+    }
+    @media (max-width: 450px) {
+      #zoom { margin-inline-start: 0; }
+      button, select { padding-inline: 8px; }
+      .topbar .wrap { gap: 8px; }
+    }
+  </style>
+  <script type="module" src="reader.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reader">Унших хэсэгт очих</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a href="/#mn/books">← Номын тавиур</a>
+      <a id="pdf-link" href="wooldridge-chapter-20-mn.pdf" type="application/pdf">PDF нээх</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Эмпирик судалгааны төсөл гүйцэтгэх нь</h1>
+      <p>Жеффри М. Вулдриж · Эконометрикийн удиртгал · 8-р хэвлэл, 20-р бүлэг</p>
+    </div>
+    <div class="layout">
+      <details id="contents" open>
+        <summary>Агуулга</summary>
+        <nav aria-label="Бүлгийн агуулга">
+          <ul class="contents">
+          <li><a href="#p777" data-page="777">20-1 Асуулт дэвшүүлэх</a></li>
+          <li><a href="#p779" data-page="779">20-2 Судлагдсан байдлын тойм</a></li>
+          <li><a href="#p780" data-page="780">20-3 Өгөгдөл цуглуулах</a></li>
+          <li><a href="#p783" data-page="783">20-4 Эконометрикийн шинжилгээ</a></li>
+          <li><a href="#p786" data-page="786">20-5 Эмпирик судалгааны өгүүлэл бичих</a></li>
+          <li><a href="#p793" data-page="793">Хураангуй</a></li>
+          <li><a href="#p794" data-page="794">Гол нэр томьёо</a></li>
+          <li><a href="#p794" data-page="794">Эмпирик төслийн жишээнүүд</a></li>
+          <li><a href="#p799" data-page="799">Сэтгүүлүүдийн жагсаалт</a></li>
+          <li><a href="#p800" data-page="800">Өгөгдлийн эх сурвалжууд</a></li>
+          </ul>
+        </nav>
+      </details>
+      <section class="reader" id="reader" aria-label="Ном унших хэсэг">
+        <div class="controls" id="controls" hidden>
+          <button id="prev" type="button">← Өмнөх</button>
+          <button id="next" type="button">Дараах →</button>
+          <div class="pager">
+            <label for="page">Хуудас</label>
+            <select id="page">
+              <option value="777">777</option>
+              <option value="778">778</option>
+              <option value="779">779</option>
+              <option value="780">780</option>
+              <option value="781">781</option>
+              <option value="782">782</option>
+              <option value="783">783</option>
+              <option value="784">784</option>
+              <option value="785">785</option>
+              <option value="786">786</option>
+              <option value="787">787</option>
+              <option value="788">788</option>
+              <option value="789">789</option>
+              <option value="790">790</option>
+              <option value="791">791</option>
+              <option value="792">792</option>
+              <option value="793">793</option>
+              <option value="794">794</option>
+              <option value="795">795</option>
+              <option value="796">796</option>
+              <option value="797">797</option>
+              <option value="798">798</option>
+              <option value="799">799</option>
+              <option value="800">800</option>
+              <option value="801">801</option>
+            </select>
+          </div>
+          <button id="zoom" type="button" aria-pressed="false">Томруулах</button>
+        </div>
+        <div class="paper" id="paper">
+          <canvas id="book-page" width="576" height="720" role="img" aria-label="Монгол орчуулгын 777-р тал" hidden></canvas>
+        </div>
+        <p id="status" class="notice" aria-live="polite"></p>
+        <noscript><p class="notice">Бүтэн бүлгийг дээрх PDF холбоосоор уншина уу.</p></noscript>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
